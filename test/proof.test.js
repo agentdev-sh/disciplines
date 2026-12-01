@@ -67,6 +67,9 @@ test("gate checks the staged change, new skill and complete proof", () => {
     assert.notEqual(run("check").status, 0);
     const changeDigest = run("digest", proof.skillName).stdout.trim();
     assert.match(changeDigest, /^[a-f0-9]{64}$/);
+    git("config", "diff.noprefix", "true");
+    git("config", "diff.ignoreSubmodules", "all");
+    assert.equal(run("digest", proof.skillName).stdout.trim(), changeDigest);
     const stagedProof = { ...proof, changeDigest };
     mkdirSync(join(dir, ".disciplines", "skills", proof.skillName), { recursive: true });
     writeFileSync(join(dir, ".disciplines", "proof.json"), JSON.stringify(stagedProof));
@@ -75,6 +78,18 @@ test("gate checks the staged change, new skill and complete proof", () => {
     assert.equal(skill.status, 0);
     writeFileSync(join(dir, ".disciplines", "skills", proof.skillName, "SKILL.md"), skill.stdout);
     git("add", ".disciplines/skills");
+    assert.equal(run("check").status, 0);
+    const proofBlob = git("hash-object", "-w", "--", ".disciplines/proof.json").toString().trim();
+    git("update-index", "--cacheinfo", `120000,${proofBlob},.disciplines/proof.json`);
+    assert.notEqual(run("check").status, 0);
+    git("add", ".disciplines/proof.json");
+    const skillBlob = git("hash-object", "-w", "--", ".disciplines/skills/validate-input/SKILL.md").toString().trim();
+    git("update-index", "--cacheinfo", `120000,${skillBlob},.disciplines/skills/validate-input/SKILL.md`);
+    assert.notEqual(run("check").status, 0);
+    git("add", ".disciplines/skills");
+    git("update-index", "--add", "--cacheinfo", `160000,${"1".repeat(40)},submodule`);
+    assert.notEqual(run("check").status, 0);
+    git("update-index", "--force-remove", "submodule");
     assert.equal(run("check").status, 0);
     writeFileSync(join(dir, "change.txt"), "different change\n");
     git("add", "change.txt");
