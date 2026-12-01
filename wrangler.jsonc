@@ -1,0 +1,6 @@
+{
+  "name": "disciplines",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat"]
+}
