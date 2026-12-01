@@ -1,0 +1,22 @@
+{
+  "name": "disciplines",
+  "version": "1.0.0",
+  "description": "Portable proof-of-quality gate for coding agents",
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "test": "node --test",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
